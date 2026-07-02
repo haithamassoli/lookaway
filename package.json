@@ -4,10 +4,10 @@
   "description": "An Electron application with React and TypeScript",
   "main": "./out/main/index.js",
   "author": "Haitham Assoli",
-  "homepage": "https://github.com/haithamassoli-plus-connect/lookaway",
+  "homepage": "https://github.com/haithamassoli/lookaway",
   "repository": {
     "type": "git",
-    "url": "https://github.com/haithamassoli-plus-connect/lookaway.git"
+    "url": "https://github.com/haithamassoli/lookaway.git"
   },
   "scripts": {
     "format": "prettier --write .",
