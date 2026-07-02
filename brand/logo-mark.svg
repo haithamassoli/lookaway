@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" width="120" height="72" role="img" aria-label="lookaway">
+  <defs>
+    <radialGradient id="iris" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#96A2FB"/>
+      <stop offset="38%" stop-color="#7C8CF8"/>
+      <stop offset="74%" stop-color="#4FD1C5"/>
+      <stop offset="100%" stop-color="#0C1B22"/>
+    </radialGradient>
+    <clipPath id="lid">
+      <path d="M 8 36 C 30 9 90 9 112 36 C 90 63 30 63 8 36 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- eye white -->
+  <path d="M 8 36 C 30 9 90 9 112 36 C 90 63 30 63 8 36 Z" fill="#EAF0FF"/>
+
+  <!-- iris gazes up-and-away -->
+  <g clip-path="url(#lid)">
+    <circle cx="68" cy="33" r="18" fill="url(#iris)"/>
+    <circle cx="72" cy="30" r="7.5" fill="#070910"/>
+    <circle cx="67" cy="25" r="2.6" fill="#ffffff" opacity="0.92"/>
+  </g>
+
+  <!-- almond outline -->
+  <path d="M 8 36 C 30 9 90 9 112 36 C 90 63 30 63 8 36 Z"
+        fill="none" stroke="#0b1026" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+
+  <!-- the distant point it looks away to -->
+  <g fill="#4FD1C5">
+    <circle cx="112" cy="12" r="3.4"/>
+    <circle cx="101" cy="7" r="1.5" opacity="0.7"/>
+  </g>
+</svg>

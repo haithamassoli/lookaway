@@ -1,0 +1,529 @@
+/* Overlay-only styles: keyframes and the pieces Tailwind utilities can't express.
+   Idle state renders nothing — nothing here may paint a background on html/body. */
+
+/* Countdown / numeral face: SF Rounded on macOS, tabular so digits never jitter. */
+.ov-numeral {
+  font-family:
+    ui-rounded,
+    'SF Pro Rounded',
+    -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------- shared ---------------------------------- */
+
+@keyframes ov-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ov-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ov-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Staggered entrance items (delay set inline per item). */
+.rise-item {
+  animation: ov-rise 550ms cubic-bezier(0.22, 0.7, 0.3, 1) both;
+}
+
+/* ---------------------------------- blink ----------------------------------- */
+
+/* Lid morph: both keyframe paths keep the exact same command structure
+   (M, C, C, Z) so Chromium interpolates the `d` between them. The same class is
+   applied to the visible outline, the almond fill and the clipPath path so the
+   iris is clipped in perfect sync. */
+@keyframes eye-blink {
+  0%,
+  68%,
+  80%,
+  94%,
+  100% {
+    d: path('M 8 36 C 30 9 90 9 112 36 C 90 63 30 63 8 36 Z');
+  }
+  74%,
+  86% {
+    d: path('M 8 36 C 30 33 90 33 112 36 C 90 39 30 39 8 36 Z');
+  }
+}
+
+@keyframes eye-drift {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes eye-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.06);
+  }
+}
+
+/* The word under the eye dims while the lids are closed (74% / 86%). */
+@keyframes blink-word {
+  0%,
+  66%,
+  96%,
+  100% {
+    opacity: 0.85;
+  }
+  74%,
+  86% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes blink-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes blink-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.bo-vignette {
+  background: radial-gradient(
+    120% 120% at 50% 50%,
+    rgba(0, 0, 0, 0) 38%,
+    rgba(0, 0, 0, 0.26) 68%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+  animation: ov-fade-in 400ms ease-out both;
+}
+
+/* Blink only: uniform screen dim under the vignette. */
+.bo-dim {
+  background: rgba(0, 0, 0, 0.45);
+  animation: ov-fade-in 400ms ease-out both;
+}
+
+.bo-leave .bo-dim {
+  animation: ov-fade-out 380ms ease-out both;
+}
+
+.bo-stage {
+  animation: blink-in 350ms cubic-bezier(0.22, 0.7, 0.3, 1) both;
+}
+
+.bo-leave .bo-vignette {
+  animation: ov-fade-out 380ms ease-out both;
+}
+
+.bo-leave .bo-stage {
+  animation: blink-out 420ms ease-out both;
+}
+
+.bo-lid {
+  animation: eye-blink 2.4s ease-in-out infinite;
+}
+
+.bo-iris {
+  animation: eye-drift 7s ease-in-out infinite alternate;
+}
+
+.bo-glow {
+  width: 340px;
+  height: 240px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    rgba(124, 140, 248, 0.55),
+    rgba(79, 209, 197, 0.18) 58%,
+    transparent 78%
+  );
+  filter: blur(46px);
+  opacity: 0.55;
+  animation: eye-glow 4.8s ease-in-out infinite;
+}
+
+.bo-word {
+  opacity: 0.85;
+  animation: blink-word 2.4s ease-in-out infinite;
+}
+
+/* --------------------------------- posture ----------------------------------- */
+
+/* Spine morph: both keyframe paths keep the exact same command structure (M, C)
+   as UPRIGHT_D in BlinkEye.tsx so Chromium interpolates the `d` between them.
+   Slouched → sit tall → hold → sag back, on a ~3s loop. */
+@keyframes posture-spine {
+  0%,
+  100% {
+    d: path('M 88 152 C 106 128 100 90 70 64');
+  }
+  42%,
+  66% {
+    d: path('M 88 152 C 88 122 80 88 74 56');
+  }
+}
+
+/* The head rises ~7px (and untucks) in sync with the spine (42% / 66%). */
+@keyframes posture-head {
+  0%,
+  100% {
+    transform: translate(-7px, 7px);
+  }
+  42%,
+  66% {
+    transform: translate(0, 0);
+  }
+}
+
+/* The word under the figure brightens while it sits tall. */
+@keyframes posture-word {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  42%,
+  66% {
+    opacity: 0.85;
+  }
+}
+
+.po-spine {
+  animation: posture-spine 3s ease-in-out infinite;
+}
+
+.po-head {
+  animation: posture-head 3s ease-in-out infinite;
+}
+
+.po-word {
+  opacity: 0.85;
+  animation: posture-word 3s ease-in-out infinite;
+}
+
+/* ------------------------------ rest / long ---------------------------------- */
+
+@keyframes bs-drift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes orb-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(7vw, 5vh, 0) scale(1.12);
+  }
+}
+
+@keyframes orb-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-6vw, -7vh, 0) scale(0.94);
+  }
+}
+
+@keyframes orb-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-5vw, 6vh, 0) scale(1.16);
+  }
+}
+
+@keyframes ring-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
+
+/* Holds full opacity through the first 40% so the completion check reads
+   before the scene fades. */
+@keyframes bs-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.bs-bg {
+  background-size: 300% 300%;
+  animation:
+    ov-fade-in 500ms ease-out both,
+    bs-drift 16s ease-in-out infinite alternate;
+}
+
+/* Orbs + vignette fade in with the gradient. */
+.bs-amb {
+  animation: ov-fade-in 500ms ease-out both;
+}
+
+.bs-orb {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  filter: blur(90px);
+  mix-blend-mode: screen;
+}
+
+.bs-orb-a {
+  animation: orb-a 18s ease-in-out infinite alternate;
+}
+
+.bs-orb-b {
+  animation: orb-b 26s ease-in-out infinite alternate;
+}
+
+.bs-orb-c {
+  animation: orb-c 21s ease-in-out infinite alternate;
+}
+
+.bs-vignette {
+  background: radial-gradient(
+    120% 120% at 50% 45%,
+    rgba(0, 0, 0, 0.16) 0%,
+    rgba(0, 0, 0, 0.28) 55%,
+    rgba(0, 0, 0, 0.52) 100%
+  );
+}
+
+.bs-breathe {
+  animation: ring-breathe 5s ease-in-out infinite;
+}
+
+/* Wind-down cue for the final seconds: the scene lifts, the ring brightens. */
+.bs-glowup {
+  background: radial-gradient(70% 70% at 50% 45%, rgba(255, 255, 255, 0.9), transparent 75%);
+  opacity: 0;
+  transition: opacity 1000ms ease-out;
+}
+
+.bs-ending .bs-glowup {
+  opacity: 0.06;
+}
+
+.bs-ringwrap {
+  transition: filter 900ms ease-out;
+}
+
+.bs-ending .bs-ringwrap {
+  filter: brightness(1.16);
+}
+
+.bs-check {
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+}
+
+.bs-done .bs-check {
+  animation: check-draw 280ms cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+}
+
+.bs-leave {
+  pointer-events: none;
+  animation: bs-out 450ms ease-out both;
+}
+
+/* -------------------------------- pre-break pill ----------------------------- */
+
+@keyframes pill-in {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pill-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Double pulse, then rest — a heartbeat rather than a metronome. */
+@keyframes pill-dot {
+  0%,
+  34% {
+    transform: scale(1);
+  }
+  7% {
+    transform: scale(1.3);
+  }
+  14% {
+    transform: scale(1);
+  }
+  41% {
+    transform: scale(1.3);
+  }
+  48%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pill-halo {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.5;
+  }
+  30% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  34% {
+    transform: scale(0.7);
+    opacity: 0.45;
+  }
+  64%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.pp-shell {
+  animation: pill-in 300ms cubic-bezier(0.22, 0.7, 0.3, 1) both;
+}
+
+.pp-leave .pp-shell {
+  animation: pill-out 230ms ease-in both;
+}
+
+.pp-dot {
+  animation: pill-dot 2.6s ease-in-out infinite;
+}
+
+.pp-halo {
+  animation: pill-halo 2.6s ease-out infinite;
+}
+
+/* ------------------------------ reduced motion ------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Kill ambient loops and morphs; the eye stays open and the figure upright
+     (static `d` attribute / untransformed head). */
+  .bo-lid,
+  .bo-iris,
+  .bo-glow,
+  .bo-word,
+  .po-spine,
+  .po-head,
+  .po-word,
+  .bs-orb,
+  .bs-breathe,
+  .pp-dot,
+  .pp-halo {
+    animation: none !important;
+  }
+
+  /* Entrances and exits become simple opacity fades. */
+  .bo-vignette,
+  .bo-stage,
+  .bs-amb,
+  .rise-item,
+  .bs-bg {
+    animation: ov-fade-in 350ms ease-out both !important;
+  }
+
+  .pp-shell {
+    animation: ov-fade-in 250ms ease-out both !important;
+  }
+
+  .bo-leave .bo-vignette,
+  .bo-leave .bo-stage {
+    animation: ov-fade-out 300ms ease-out both !important;
+  }
+
+  .bs-leave {
+    animation: ov-fade-out 400ms ease-out both !important;
+  }
+
+  .pp-leave .pp-shell {
+    animation: ov-fade-out 200ms ease-out both !important;
+  }
+
+  .bs-check {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .bs-ringwrap,
+  .bs-glowup {
+    transition: none !important;
+  }
+}
